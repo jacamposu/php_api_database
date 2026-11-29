@@ -239,10 +239,28 @@ class UsersModel
 
 	#region LOGIN
 
-	public function GetUserType_Photo():array
+	public function Get_Data_User_Session():array
 	{
 		return [
-			'query' => "SELECT IdUserTypeUser, UsrPhoto FROM users WHERE UsrEncryptedId = :UseEncryptedId",
+			'query' => "SELECT 
+					u.UsrSurname,
+        			u.UsrFirtsName,
+        			ut.UtDescription,
+					CONCAT(c.CiCityName,' - ',s.StStateName) AS Localization,
+					u.UsrCellphone,
+					u.UsrAddress,
+					u.Usrcreated_at,
+					u.UsrEmail,
+					u.UsrPhoto, 
+					u.IdUserTypeUser,
+					u.IdAppStyle,
+					u.IdLang
+				FROM users u
+					LEFT JOIN appstyle aps ON aps.AppId = u.IdAppStyle
+					INNER JOIN usertypes ut ON ut.UtId = u.IdUserTypeUser
+					INNER JOIN cities c ON c.CiId = u.IdCity
+					INNER JOIN states s ON s.StId = u.IdStateUser
+				WHERE UsrEncryptedId = :UseEncryptedId",
 			'type_result' => 'Row'
 		];
 	}

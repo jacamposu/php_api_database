@@ -24,18 +24,9 @@ BEGIN
     DECLARE v_error TEXT;
     DECLARE t_UsrId VARCHAR(55);
     DECLARE t_IdUserTypeUser varchar(55);
-    DECLARE t_UsrSurname VARCHAR(255);
-    DECLARE t_UsrFirtsName VARCHAR(255);
     DECLARE t_CpLastAccess DATETIME;
     DECLARE t_IdUserStatus CHAR(1);
-    DECLARE t_IdAppStyle VARCHAR(55);
-    DECLARE t_UtDescription VARCHAR(255);
     DECLARE t_IdLang VARCHAR(55);
-    DECLARE t_UsrCellphone VARCHAR(255);
-    DECLARE t_UsrAddress VARCHAR(255);
-    DECLARE t_Localization VARCHAR(255);
-    DECLARE t_CreationDate DATETIME;
-    DECLARE t_UsrEmail VARCHAR(255);
     DECLARE t_IdUserLogin INT;
 
     DECLARE CONTINUE HANDLER FOR NOT FOUND
@@ -97,39 +88,17 @@ BEGIN
     SELECT
         u.UsrId,
         u.IdUserTypeUser,
-        u.UsrSurname,
-        u.UsrFirtsName,
         cp.CpLastAccess,
         u.IdUserStatus,
-        u.IdAppStyle,
-        ut.UtDescription,
-        u.IdLang,
-        u.UsrCellphone,
-        u.UsrAddress,
-        CONCAT(c.CiCityName,' - ',s.StStateName),
-        u.Usrcreated_at,
-        u.UsrEmail
+        u.IdLang
     INTO
         t_UsrId,
         t_IdUserTypeUser,
-        t_UsrSurname,
-        t_UsrFirtsName,
         t_CpLastAccess,
         t_IdUserStatus,
-        t_IdAppStyle,
-        t_UtDescription,
-        t_IdLang,
-        t_UsrCellphone,
-        t_UsrAddress,
-        t_Localization,
-        t_CreationDate,
-        t_UsrEmail
+        t_IdLang
     FROM users u
         INNER JOIN userspassword cp ON cp.IdUser = u.UsrId AND cp.CpDeleted_at IS NULL
-        -- LEFT JOIN appstyle aps ON aps.AppId = u.IdAppStyle
-        INNER JOIN usertypes ut ON ut.UtId = u.IdUserTypeUser
-        INNER JOIN cities c ON c.CiId = u.IdCity
-        INNER JOIN states s ON s.StId = u.IdStateUser
     WHERE u.UsrId = _userId
       AND cp.CpPassword = _password
     LIMIT 1;
@@ -258,18 +227,9 @@ BEGIN
         NULL AS ErrorCode,
         t_UsrId AS UsrId,
         t_IdUserTypeUser AS IdUserTypeUser,
-        t_UsrSurname AS UsrSurname,
-        t_UsrFirtsName AS UsrFirtsName,
         t_CpLastAccess AS CpLastAccess,
         t_IdUserStatus AS IdUserStatus,
-        t_IdAppStyle AS IdAppStyle,
-        t_UtDescription AS UtDescription,
         t_IdLang AS IdLang,
-        t_UsrCellphone AS UsrCellphone,
-        t_UsrAddress AS UsrAddress,
-        t_Localization AS Localization,
-        t_CreationDate AS CreationDate,
-        t_UsrEmail AS UsrEmail,
         t_IdUserLogin AS IdLogin;
 
 END $$
