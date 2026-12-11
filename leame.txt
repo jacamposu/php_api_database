@@ -1,0 +1,68 @@
+body
+{
+  "query":{
+    "parameters":{
+      ":_userId": "admin",
+      ":_password": "50ce07fa2493214986aca14145500e6ecfeefd1adc23eb0d6a1ac66f8068a15f527e17b21ef04ddb85e4cfb40a808e9ed5b755f3f583078ecd606ee3d9a6c769",
+      ":_daysInactivity": 30,
+      ":_daysForceChangePw": 30,
+      ":_crearLog": 1,
+      ":_numberAttempts": 3
+    },
+    "filters":[
+      {
+        "field":"UsrSurname",
+        "value":"Sistema"
+      }
+    ],
+    "orderby":"UsrId ASC",
+    "type_result":"assoc",
+    "model":"Usp_Login_AccessControl",
+    "method":"SP"
+  },
+  "user":{
+    "app":"prototipo",
+    "token":"123456",
+    "id":"admin",
+    "ip":"localhost",
+    "lang":"es",
+    "type":"Ad"
+  }
+}
+
+script 
+const body = pm.request.body.raw;
+
+const timestamp = Math.floor(Date.now() / 1000);
+
+const secret = "MiClaveHMACUltraSegura";
+
+const signature = CryptoJS.HmacSHA256(
+    body + timestamp,
+    secret
+).toString();
+
+pm.environment.set(
+    "timestamp",
+    timestamp
+);
+
+pm.environment.set(
+    "signature",
+    signature
+);
+
+
+auth
+eyJhcHAiOiJwcm90b3RpcG8iLCAidG9rZW4iOiAiMTIzNDU2IiwgInVzZXIiOiAiYWRtaW4iLCAiaXAiOiAibG9jYWxob3N0IiwgInVzZXJfbGFuZyI6ICJlcyIsICJ1c2VyX3R5cGUiOiAiQWQifQ==
+
+
+headers
+X-API-Key: prototipo_login_2026
+X-Timestamp: {{timestamp}}
+X-Signature: {{signature}}
+
+
+url: 
+http://localhost/api.database/Query/Query/
+http://localhost/api.database/StoreProcedure/Exec/
