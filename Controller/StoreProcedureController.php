@@ -13,41 +13,36 @@
 
 class StoreProcedureController
 {
+	private LoaderResources $_loader;
 	private object $_config;
-    private $_headers;
-	private $_body;
+    private Headers $_headers;
+	private array $_allheaders;
+	private mixed $_body;
 	private $_db;
-    private $_lang;
-    private $_response;
+    private object $_lang;
+    // private $_response;
 
     public function __construct($config)
     {
-		$this->_config = $config;	
-        $this->_headers = new Headers();
-		$errors = $this->_headers->ValidateHeaders();
-		if(count($errors) > 0) 
-			throw new Exception(implode(", ",$errors), 500);
-		$this->_headers->SetHeaders();
-		$this->_headers->SetAuthorization();
-		$this->_body = json_decode(file_get_contents("php://input"));
-        $loader = new LoaderResources();
-        $this->_lang = $loader->GetLang($this->_headers->user_lang);
-        $this->_db = new DatabaseQuery($config, $this->_headers, $this->_lang);
+		$this->_config = $config;
+
+		$this->_headers = new Headers();
+		$this->_loader = new LoaderResources();
+		$this->_auth = new Auth($this->_config);
+
+		$this->_allheaders = getallheaders();
+		$this->_body = json_decode(file_get_contents("php://input"));        
     }
 
     #region PUBLIC METHODS
 
-    public function Test()
-	{
-		$this->_response->Response(200, 'Connection Ok'); 
-	}
-
     public function Exec()
 	{
+		$this->Main();
+
 		$parameters = null;
-		$params = (array) $this->_headers;
-		$model = $params['model'];
-		$params = json_decode($params['params'],true);
+		$model = $this->_body->query->model;
+		$params = $this->_body->query->parameters;
 		
 		foreach($params as $param)
 		{
@@ -60,4 +55,18 @@ class StoreProcedureController
 	}
 
     #endregion
+
+	#region PRIVATE METHODS
+
+	private function Main()
+	{
+		$this->_headers->ValidateHeaders($this->_allheaders);
+		$this->_headers->ValidateBody($this->_body);
+		$this->_headers->SetEntryValues($this->_allheaders, $this->_body);
+		$this->_headers->SetAuthorization();
+		$this->_lang = $this->_loader->GetLang($this->_body->user->lang);
+		$this->_db = new DatabaseQuery($this->_config, $this->_headers, $this->_lang);
+	}
+
+	#endregion
 }

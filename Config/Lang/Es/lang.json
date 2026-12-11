@@ -16,5 +16,9 @@
     "value_required":"El valor {{value}} es requerido",
     "clause_where_included": "La consulta no debe contener la cláusula where en su sintaxis",
     "class_not_found": "El modelo no ha sido encontrado",
-    "type_result_not_found": "Tipo de resultado no encontrado"
+    "type_result_not_found": "Tipo de resultado no encontrado",
+    "InvalidApiKey": "API Key inválida",
+    "InvalidSignature": "Firma inválida",
+    "InvalidAuthorization": "Autorización inválida",
+    "InvalidToken": "Token inválido"
 }

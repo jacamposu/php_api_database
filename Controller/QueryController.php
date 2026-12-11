@@ -17,6 +17,7 @@ class QueryController
 	private Auth $_auth;
 	private QueryPrepare $_prepare;
 	private Headers $_headers;
+	private array $_allheaders;
 	private object $_model;
 	private object $_lang;
 	private object $_config;
@@ -26,28 +27,21 @@ class QueryController
 	public function __construct($config)
 	{
 		$this->_config = $config;
+
 		$this->_headers = new Headers();
-		$errors = $this->_headers->ValidateHeaders();
-		if(count($errors) > 0) 
-			throw new Exception(implode(", ",$errors), 500);
-		$this->_headers->SetHeaders();
-		$this->_headers->SetAuthorization();	
-		$this->_body = json_decode(file_get_contents("php://input"));
 		$this->_loader = new LoaderResources();
-		$this->_lang = $this->_loader->GetLang($this->_headers->user_lang);
 		$this->_auth = new Auth($this->_config);
+
+		$this->_allheaders = getallheaders();
+		$this->_body = json_decode(file_get_contents("php://input"));
 	}
 
 	#region PUBLIC METHODS
 
-	public function Test()
-	{
-		return 'Connection Ok';
-	}
-
 	public function Query()
 	{
 		$response = '';
+		$this->Main();
 		$this->VerifyToken();
 		$this->SetValues();
 		$this->_prepare = new QueryPrepare($this->_config, $this->_model, $this->_loader, $this->_headers);
@@ -80,6 +74,15 @@ class QueryController
 	#endregion
 
 	#region PRIVATE METHODS
+
+	private function Main()
+	{
+		$this->_headers->ValidateHeaders($this->_allheaders);
+		$this->_headers->ValidateBody($this->_body);
+		$this->_headers->SetEntryValues($this->_allheaders, $this->_body);
+		$this->_headers->SetAuthorization();
+		$this->_lang = $this->_loader->GetLang($this->_body->user->lang);
+	}
 
 	private function Get()
 	{

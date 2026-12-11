@@ -35,10 +35,9 @@ class Headers
     }
 
     
-    public function ValidateHeaders()
+    public function ValidateHeaders($headers)
     {
-        $headers = getallheaders();
-        $headersValidate = ['Authorization', 'type_result', 'model', 'method'];
+        $headersValidate = ['Authorization'];
         $errors = [];
 
         foreach($headersValidate as $field)
@@ -47,17 +46,30 @@ class Headers
                 $errors[] = "[{$field}] is mandatory";
         }
 
-        return $errors;
+        if(count($errors) > 0) 
+			throw new Exception(implode(", ",$errors), 500);
+    }
+
+    public function ValidateBody($body)
+    {
+        $bodyValidate = ['type_result', 'model', 'method'];
+        $errors = [];
+
+        foreach($bodyValidate as $field)
+            if( !isset($body->query->{$field}) || is_null($body->query->{$field}) || empty($body->query->{$field}) )
+                $errors[] = "[{$field}] is mandatory";
+
+        if(count($errors) > 0) 
+			throw new Exception(implode(", ",$errors), 500);
     }
 
 
-    public function SetHeaders()
+    public function SetEntryValues($headers, $body)
     {
-        $headers = getallheaders();
         $this->authorization = $headers['Authorization'];
-        $this->type_result = $headers['type_result'];
-        $this->model = $headers['model'];
-        $this->resource_model = $headers['method'];
+        $this->type_result = $body->query->type_result;
+        $this->model = $body->query->model;
+        $this->resource_model = $body->query->method;
         $this->withoutlimit = $this->SetLimit('withoutLimit');
 
         /* opcionales */
